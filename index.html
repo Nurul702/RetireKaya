@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semak Dana Persaraan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear money tool for a client checking alone; plain Malay, no jargon.
+   IDEA: a weather-chart for your savings: one long timeline of your fund from today to old age.
+   PICTURE: live fund-balance chart (grow, then draw down) beside the big monthly figure.
+   COLOUR and TYPE: white ground both themes; blue result and plan line, red run-out; Red Hat Display 800 + Red Hat Text.
+   LAYOUT: inputs column left, sticky result + chart right; phone stacks title, result, inputs, with a bottom bar. */
+:root{color-scheme:light;--bg:#ffffff;--card:#f2f6ff;--line:#d5e1fa;--ink:#0f1f4b;--mute:#5a6a92;--yel:#1652d9;--teal:#1652d9;--blue:#1652d9;--red:#d0361f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.res{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px)}
+.kick{font-size:14px;color:var(--mute);margin:0}
+.big{font-size:clamp(40px,7vw,72px);font-weight:800;line-height:1;color:var(--yel);margin:6px 0 4px;white-space:nowrap}
+.big small{font-size:.32em;font-weight:700;color:var(--mute)}
+.verdict{margin:0 0 16px;font-weight:600}
+.ok{color:var(--teal)}.bad{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat b{font-size:19px;font-family:"Red Hat Display",system-ui,sans-serif;white-space:nowrap}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:14px 16px 4px;margin:0 0 16px;background:var(--card)}
+legend{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;font-size:18px;padding:0 6px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;margin:0 0 12px}
+.f label{font-size:15px}.f label small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.in{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px}
+.in:focus-within{outline:2px solid var(--yel);outline-offset:1px}
+.in em{font-style:normal;color:var(--mute);font-size:14px}
+.in input{flex:1;width:100%;background:none;border:0;color:var(--ink);font:600 16px "Red Hat Text",system-ui,sans-serif;text-align:right;padding:0 4px;outline:none}
+.err{color:var(--red);font-weight:600;min-height:0;margin:0 0 8px}
+button{font:600 15px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+button.pri{background:var(--yel);color:#fff;border-color:var(--yel)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+details{margin-top:14px;color:var(--mute);font-size:14px}summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+.aff{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}.aff p{margin:0 0 8px}.meter{height:10px;border-radius:6px;background:#d5e1fa;overflow:hidden}.meter i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.haa{border:1px solid var(--yel);border-radius:14px;padding:14px 16px;margin:0 0 18px;background:#e8f0ff}.haa h2{font-size:20px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.haa p{margin:0 0 10px}.haa .tag{font-size:13px;color:var(--mute);margin:0}
+.wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;margin-top:12px;border-radius:10px;background:#25d366;color:#06281a;font-weight:700;text-decoration:none}.wa:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.bar{display:none}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}
+ .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#ffffffee;box-shadow:0 -4px 16px #0f1f4b14;border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+ .bar b{font-family:"Red Hat Display",system-ui,sans-serif;color:var(--yel);font-size:20px;white-space:nowrap}.bar span{font-size:13px;color:var(--mute)}
+ body{padding-bottom:64px}}
+@media(max-width:420px){.f{grid-template-columns:minmax(0,1fr) 128px}.stat b{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){#pathPlan,#pathNow{transition:d .35s ease}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <h1>Berapa perlu disimpan untuk bersara?</h1>
+  <p>Masukkan maklumat anda. Kiraan dikemas kini serta-merta, dan maklumat disimpan dalam pelayar anda sahaja.</p>
+</header>
+
+<main class="band grid" style="padding-top:20px">
+  <section class="res" aria-live="polite">
+    <p class="kick" id="kick">Simpanan bulanan tambahan diperlukan</p>
+    <div class="big" id="big">RM0 <small>/bulan</small></div>
+    <p class="verdict" id="verdict"></p>
+    <div class="stats" id="stats"></div>
+    <div id="haa"></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Unjuran baki dana persaraan mengikut umur"></svg></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>Dengan pelan simpanan</span><span><i style="background:var(--red)"></i>Tanpa simpanan tambahan</span></div>
+    <div class="acts"><button class="pri" id="copy" type="button">Salin ringkasan</button><button id="reset" type="button">Set semula</button><a class="wa" style="margin-top:0" href="https://nrul.wasap.my" target="_blank" rel="noopener">Tanya melalui WhatsApp</a></div>
+    <p class="kick" id="copied" style="margin-top:8px"></p>
+  </section>
+
+  <form id="form" novalidate>
+    <p class="err" id="err"></p>
+    <fieldset><legend>Tentang anda</legend><div id="g1"></div></fieldset>
+    <fieldset><legend>Perbelanjaan</legend><div id="g2"></div></fieldset>
+    <fieldset><legend>Simpanan sedia ada</legend><div id="g3"></div></fieldset>
+    <fieldset><legend>Kemampuan anda</legend><div id="g5"></div></fieldset>
+    <fieldset><legend>Andaian pulangan</legend><div id="g4"></div></fieldset>
+    <details><summary>Bagaimana kiraan ini dibuat?</summary>
+      <p>1. Perbelanjaan bulanan dinaikkan ikut inflasi hingga umur bersara.<br>2. Dana diperlukan = jumlah untuk menampung perbelanjaan itu (terus naik ikut inflasi setiap tahun) dari umur bersara hingga jangka hayat, sambil baki dana terus dilaburkan pada kadar pulangan semasa bersara.<br>3. Dana dijangka ada = KWSP (baki + caruman bulanan) dan simpanan lain, dibesarkan ikut kadar masing-masing.<br>4. Shortfall ditampung oleh wang pukal hari ini (jika ada) dan simpanan bulanan pada awal setiap bulan. Kadar tahunan ditukar kepada kadar bulanan yang setara.</p>
+      <p>Belum termasuk: kenaikan gaji/caruman, caj jualan dan yuran pelaburan, cukai, pencen kerajaan dan perbelanjaan perubatan besar.</p>
+    </details>
+  </form>
+</main>
+
+<footer class="band foot">
+  <p>Untuk tujuan ilustrasi sahaja. Unjuran bergantung pada andaian yang anda masukkan dan bukan jaminan pulangan. Prestasi lalu bukan petunjuk prestasi masa depan. Bincang dengan perunding kewangan berlesen sebelum membuat keputusan pelaburan.</p>
+</footer>
+
+<div class="bar" aria-hidden="true"><span id="barL">Simpan sebulan</span><b id="barV">RM0</b></div>
+
+<script>
+{
+const F=[
+ {g:'g1',id:'age',l:'Umur semasa',u:'tahun',v:35,min:18,max:75},
+ {g:'g1',id:'ret',l:'Umur mahu bersara',u:'tahun',v:60,min:40,max:80},
+ {g:'g1',id:'life',l:'Jangkaan hayat',s:'Purata umur 60 hari ini: lelaki ~79, wanita ~82. Pilih lebih tinggi untuk lebih selamat.',u:'tahun',v:85,min:50,max:105},
+ {g:'g2',id:'exp',l:'Perbelanjaan bulanan semasa',s:'Anggaran kos sara hidup bila bersara, dalam nilai hari ini',p:'RM',v:4000,min:0,step:100},
+ {g:'g2',id:'inf',l:'Kadar inflasi',u:'%',v:3,min:0,max:15,step:.1},
+ {g:'g3',id:'epf',l:'Baki KWSP semasa',p:'RM',v:80000,min:0,step:1000},
+ {g:'g3',id:'epfc',l:'Caruman KWSP bulanan',s:'Pekerja + majikan. Isi 0 jika tidak mencarum.',p:'RM',v:1000,min:0,step:50},
+ {g:'g3',id:'epfr',l:'Dividen KWSP',u:'%',v:5.5,min:0,max:15,step:.1},
+ {g:'g3',id:'oth',l:'Simpanan/pelaburan lain untuk bersara',p:'RM',v:10000,min:0,step:1000},
+ {g:'g3',id:'othr',l:'Pulangan simpanan lain',u:'%',v:4,min:0,max:20,step:.1},
+ {g:'g3',id:'lump',l:'Wang pukal boleh dilabur sekarang',s:'Mengurangkan simpanan bulanan diperlukan',p:'RM',v:0,min:0,step:1000},
+ {g:'g5',id:'afford',l:'Berapa anda mampu simpan sebulan?',s:'Jumlah yang selesa untuk bajet anda',p:'RM',v:500,min:0,step:50},
+ {g:'g4',id:'r1',l:'Pulangan pelaburan sebelum bersara',s:'Selepas caj dan yuran',u:'%',v:6,min:0,max:20,step:.1},
+ {g:'g4',id:'r2',l:'Pulangan semasa bersara',s:'Biasanya lebih rendah kerana risiko dikurangkan',u:'%',v:4,min:0,max:20,step:.1}
+];
+const $=id=>document.getElementById(id);
+const KEY='semak-persaraan-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+for(const f of F){
+  const d=document.createElement('div');d.className='f';
+  d.innerHTML=`<label for="${f.id}">${f.l}${f.s?`<small>${f.s}</small>`:''}</label><div class="in">${f.p?`<em>${f.p}</em>`:''}<input id="${f.id}" type="number" inputmode="decimal" min="${f.min??''}" max="${f.max??''}" step="${f.step||1}">${f.u?`<em>${f.u}</em>`:''}</div>`;
+  $(f.g).appendChild(d);
+  $(f.id).value=saved[f.id]??f.v;
+}
+const rm=x=>'RM'+Math.round(x).toLocaleString('en-MY');
+const mrate=a=>Math.pow(1+a,1/12)-1;
+const fvm=(pv,pmt,i,n,due)=>i===0?pv+pmt*n:pv*Math.pow(1+i,n)+pmt*(Math.pow(1+i,n)-1)/i*(due?1+i:1);
+
+function calc(v){
+  const yrs=v.ret-v.age,N=v.life-v.ret,n=yrs*12,g=v.inf/100,r1=v.r1/100,r2=v.r2/100;
+  const E=v.exp*12*Math.pow(1+g,yrs);              // annual spend in first retirement year
+  const q=(1+g)/(1+r2);
+  const need=Math.abs(1-q)<1e-9?E*N:E*(1-Math.pow(q,N))/(1-q); // growing annuity-due
+  const iE=mrate(v.epfr/100),iO=mrate(v.othr/100),i1=mrate(r1);
+  const have=fvm(v.epf,v.epfc,iE,n,false)+fvm(v.oth,0,iO,n,false);
+  const gap=need-have;
+  const lumpFV=v.lump*Math.pow(1+i1,n);
+  const rest=Math.max(gap-lumpFV,0);
+  const ann=i1===0?n:(Math.pow(1+i1,n)-1)/i1*(1+i1);
+  const pmt=gap>0?rest/ann:0;
+  const lumpOnly=gap>0?gap/Math.pow(1+i1,n):0;
+  // yearly path
+  const now=[],plan=[];let a=v.epf+v.oth,b=a+v.lump,ea=v.epf,oa=v.oth,pa=v.lump,runNow=null,runPlan=null;
+  for(let y=0;y<=yrs+N;y++){
+    const age=v.age+y;
+    if(y<yrs){now.push([age,ea+oa]);plan.push([age,ea+oa+pa]);
+      ea=fvm(ea,v.epfc,iE,12,false);oa=fvm(oa,0,iO,12,false);pa=fvm(pa,pmt,i1,12,true);}
+    else{
+      if(y===yrs){a=ea+oa;b=ea+oa+pa;}
+      now.push([age,Math.max(a,0)]);plan.push([age,Math.max(b,0)]);
+      if(y<yrs+N){const w=E*Math.pow(1+g,y-yrs);
+        if(a>0){a=(a-w)*(1+r2);if(a<=0&&runNow===null)runNow=age+1;}
+        if(b>0){b=(b-w)*(1+r2);if(b<=1&&runPlan===null)runPlan=age+1;}}
+    }
+  }
+  const affFV=v.afford*ann, left=Math.max(gap-lumpFV-affFV,0), cover=gap>0?Math.min((lumpFV+affFV)/gap,1):1;
+  return {yrs,N,E,need,have,gap,pmt,lumpOnly,now,plan,runNow,left,cover};
+}
+
+function read(){const v={};for(const f of F){const x=parseFloat($(f.id).value);v[f.id]=isFinite(x)?x:0}return v}
+function check(v){
+  if(v.age<18)return'Umur semasa mesti sekurang-kurangnya 18.';
+  if(v.ret<=v.age)return'Umur bersara mesti lebih tinggi daripada umur semasa.';
+  if(v.life<=v.ret)return'Jangkaan hayat mesti lebih tinggi daripada umur bersara.';
+  if(v.life-v.age>90)return'Tempoh terlalu panjang. Semak umur dan jangkaan hayat.';
+  if(v.exp<=0)return'Masukkan perbelanjaan bulanan.';
+  return'';
+}
+let last=null;
+function render(){
+  const v=read(),e=check(v);$('err').textContent=e;
+  try{localStorage.setItem(KEY,JSON.stringify(v))}catch(x){}
+  if(e){$('big').innerHTML='– <small>/bulan</small>';$('verdict').textContent='';$('stats').innerHTML='';$('chart').innerHTML='';$('haa').innerHTML='';$('barV').textContent='–';last=null;return}
+  const r=calc(v);last={v,r};
+  const surplus=r.gap<=0;
+  $('kick').textContent=surplus?'Anda dijangka mempunyai lebihan':'Simpanan bulanan tambahan diperlukan';
+  $('big').innerHTML=surplus?`${rm(-r.gap)}`:`${rm(r.pmt)} <small>/bulan</small>`;
+  $('barL').textContent=surplus?'Lebihan dijangka':'Simpan sebulan';$('barV').textContent=surplus?rm(-r.gap):rm(r.pmt);
+  $('verdict').className='verdict '+(surplus?'ok':'bad');
+  $('verdict').textContent=surplus?`Simpanan sedia ada dijangka cukup hingga umur ${v.life}.`
+    :(r.runNow?`Tanpa simpanan tambahan, dana dijangka habis pada umur ${r.runNow}.`:'');
+  const S=[['Belanja sebulan pada umur '+v.ret,rm(r.E/12)],['Dana diperlukan pada umur '+v.ret,rm(r.need)],['Dana dijangka ada',rm(r.have)],
+    surplus?['Lebihan',rm(-r.gap)]:['Shortfall',rm(r.gap)]];
+  $('haa').innerHTML=surplus?'':`<div class="aff"><p>Jika simpan <b>${rm(v.afford)}</b> sebulan${v.lump?` + wang pukal ${rm(v.lump)}`:''}, anda menampung <b>${Math.round(r.cover*100)}%</b> daripada shortfall.${r.left>0?` Baki shortfall pada umur ${v.ret}: <b class="bad">${rm(r.left)}</b>.`:''}</p><div class="meter"><i style="width:${(r.cover*100).toFixed(1)}%"></i></div></div>`+
+   (r.left>0?`<div class="haa"><h2>Simpanan bulanan terlalu tinggi? Ada strategi kedua.</h2><p><b>Hidden Asset Allocation</b> ialah pendekatan alternatif untuk merapatkan baki shortfall anda, tanpa bergantung sepenuhnya pada simpanan bulanan.</p><p class="tag">Pelan terperinci disediakan secara peribadi. Tekan <b>Salin ringkasan</b> di bawah, kemudian hantar melalui WhatsApp.</p><a class="wa" href="https://nrul.wasap.my" target="_blank" rel="noopener">WhatsApp untuk pelan terperinci</a></div>`:'');
+  if(!surplus)S.push(['Atau labur sekali gus hari ini',rm(r.lumpOnly)],['Tempoh simpanan',r.yrs+' tahun']);
+  $('stats').innerHTML=S.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+  draw();
+}
+const s=$('chart');
+function draw(){
+  if(!last){s.innerHTML='';return}
+  const {v,r}=last,W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const narrow=W<520,pl=narrow?44:62,pr=12,pt=14,pb=30;
+  const max=Math.max(...r.plan.map(p=>p[1]),...r.now.map(p=>p[1]),1);
+  const x=a=>pl+(a-v.age)/(v.life-v.age)*(W-pl-pr),y=b=>pt+(1-b/max)*(H-pt-pb);
+  const path=d=>d.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('');
+  const area=d=>path(d)+`L${x(d[d.length-1][0])},${y(0)}L${x(d[0][0])},${y(0)}Z`;
+  const step=max>2e6?1e6:max>5e5?2.5e5:max>2e5?1e5:5e4;let ticks='';
+  for(let t=0;t<=max;t+=step){const lab=t>=1e6?(t/1e6)+'j':(t/1e3)+'k';ticks+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="#dfe7f8"/><text x="${pl-8}" y="${y(t)+4}" text-anchor="end" fill="#5a6a92" font-size="12">RM${lab}</text>`}
+  const ages=[v.age,v.ret,v.life];const ax=ages.map(a=>`<text x="${x(a)}" y="${H-8}" text-anchor="${a===v.age?'start':a===v.life?'end':'middle'}" fill="#5a6a92" font-size="12">${a===v.ret?'Bersara '+a:a}</text>`).join('');
+  s.innerHTML=`<defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1652d9" stop-opacity=".22"/><stop offset="1" stop-color="#1652d9" stop-opacity="0"/></linearGradient></defs>
+  <rect x="${x(v.ret)}" y="${pt}" width="${x(v.life)-x(v.ret)}" height="${H-pt-pb}" fill="#1652d9" opacity=".05"/>${ticks}
+  <line x1="${x(v.ret)}" x2="${x(v.ret)}" y1="${pt}" y2="${H-pb}" stroke="#1652d9" stroke-dasharray="4 4"/>
+  <path d="${area(r.plan)}" fill="url(#gp)"/><path id="pathPlan" d="${path(r.plan)}" fill="none" stroke="#1652d9" stroke-width="3" stroke-linejoin="round"/>
+  <path id="pathNow" d="${path(r.now)}" fill="none" stroke="#d0361f" stroke-width="2.5" stroke-dasharray="${r.gap>0?'0':'6 5'}" stroke-linejoin="round"/>
+  ${r.runNow?`<circle cx="${x(r.runNow)}" cy="${y(0)}" r="5" fill="#d0361f"/>`:''}${ax}`;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+$('form').addEventListener('input',render);
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{for(const f of F)$(f.id).value=f.v;render()});
+$('copy').addEventListener('click',async()=>{
+  if(!last)return;const {v,r}=last;
+  const t=`Semakan dana persaraan\nUmur ${v.age}, bersara ${v.ret}, jangkaan hayat ${v.life}\nBelanja bulanan hari ini: ${rm(v.exp)} (inflasi ${v.inf}%)\nBelanja sebulan pada umur ${v.ret}: ${rm(r.E/12)}\nDana diperlukan: ${rm(r.need)}\nDana dijangka ada: ${rm(r.have)}\n`+
+   (r.gap>0?`Shortfall: ${rm(r.gap)}\nSimpanan bulanan diperlukan: ${rm(r.pmt)}${v.lump?` (selepas wang pukal ${rm(v.lump)})`:''}\nAtau labur sekali gus hari ini: ${rm(r.lumpOnly)}`:`Lebihan dijangka: ${rm(-r.gap)}`)+
+   (r.gap>0?`\nMampu simpan sebulan: ${rm(v.afford)} (menampung ${Math.round(r.cover*100)}% shortfall${r.left>0?`, baki ${rm(r.left)}`:''})`:'')+`\nAndaian pulangan: ${v.r1}% sebelum bersara, ${v.r2}% semasa bersara, KWSP ${v.epfr}%`;
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Ringkasan disalin. Tampal dalam WhatsApp dan hantar.'}
+  catch(e){$('copied').textContent='Tidak dapat menyalin di sini. Sila ambil tangkapan skrin.'}
+});
+render();
+}
+</script>
+</body>
+</html>
