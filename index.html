@@ -116,8 +116,6 @@ details{margin-top:14px;color:var(--mute);font-size:14px}summary{cursor:pointer;
 <section class="band" id="cmp" aria-live="polite" hidden>
   <h2 class="cmph">Apa yang perlu anda buat sekarang?</h2>
   <p class="cmpi" id="cmpi"></p>
-  <div id="bars"></div>
-  <p class="foot2" id="cmpn"></p>
   <div class="tips" id="tips"></div>
   <div class="cta"><h3>Mahu pelan yang sesuai dengan keadaan anda?</h3><p>Perunding akan bantu anda susun pelan persaraan ikut kemampuan, tanpa sebarang bayaran.</p><a class="wa" href="https://nrul.wasap.my" target="_blank" rel="noopener">Dapatkan konsultasi percuma</a></div>
 </section>
@@ -217,8 +215,8 @@ function render(){
     :(r.runNow?`Tanpa simpanan tambahan, dana dijangka habis pada umur ${r.runNow}.`:'');
   const S=[['Belanja sebulan pada umur '+v.ret,rm(r.E/12)],['Dana diperlukan pada umur '+v.ret,rm(r.need)],['Dana dijangka ada',rm(r.have)],
     surplus?['Lebihan',rm(-r.gap)]:['Shortfall',rm(r.gap)]];
-  $('haa').innerHTML=surplus?'':`<div class="aff"><p>Jika simpan <b>${rm(v.afford)}</b> sebulan${v.lump?` + wang pukal ${rm(v.lump)}`:''}, anda menampung <b>${Math.round(r.cover*100)}%</b> daripada shortfall.${r.left>0?` Baki shortfall pada umur ${v.ret}: <b class="bad">${rm(r.left)}</b>.`:''}</p><div class="meter"><i style="width:${(r.cover*100).toFixed(1)}%"></i></div></div>`+
-   (r.left>0?`<div class="haa"><h2>Simpanan bulanan terlalu tinggi? Ada strategi kedua.</h2><p><b>Hidden Asset Allocation</b> ialah pendekatan alternatif untuk merapatkan baki shortfall anda, tanpa bergantung sepenuhnya pada simpanan bulanan.</p><p class="tag">Pelan terperinci disediakan secara peribadi. Lihat perbandingan di bawah, kemudian dapatkan konsultasi percuma.</p><a class="wa" href="https://nrul.wasap.my" target="_blank" rel="noopener">Dapatkan konsultasi percuma</a></div>`:'');
+  $('haa').innerHTML=surplus?'':`<div class="aff"><p>Jika simpan <b>${rm(v.afford)}</b> sebulan${v.lump?` + wang pukal ${rm(v.lump)}`:''}, anda menampung <b>${Math.round(r.cover*100)}%</b> daripada shortfall.${r.left>0?` Baki shortfall pada umur ${v.ret}: <b class="bad">${rm(r.left)}</b>.`:''}</p><div class="meter"><i style="width:${(r.cover*100).toFixed(1)}%"></i></div></div><div id="vchart"></div>`+
+   (r.left>0?`<div class="haa"><h2>Simpanan bulanan terlalu tinggi? Ada strategi kedua.</h2><p><b>Hidden Asset Allocation</b> ialah pendekatan alternatif untuk merapatkan baki shortfall anda, tanpa bergantung sepenuhnya pada simpanan bulanan.</p><p class="tag">Pelan terperinci disediakan secara peribadi. Lihat perbandingan di atas, kemudian dapatkan konsultasi percuma.</p><a class="wa" href="https://nrul.wasap.my" target="_blank" rel="noopener">Dapatkan konsultasi percuma</a></div>`:'');
   if(!surplus)S.push(['Atau labur sekali gus hari ini',rm(r.lumpOnly)],['Tempoh simpanan',r.yrs+' tahun']);
   $('stats').innerHTML=S.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
   compare(v,r,surplus);
@@ -236,8 +234,7 @@ function compare(v,r,surplus){
   cmpRows=rows;const mx=Math.max(...rows.map(x=>x.m),1),lo=Math.min(...rows.map(x=>x.m));
   $('cmpi').textContent=`Shortfall anda pada umur ${v.ret} ialah ${rm(r.gap)}. Inilah jumlah yang perlu dikumpul tambahan. Cara anda mengumpulnya menentukan berapa berat beban setiap bulan.`;
   const cols=['#ff5a4d','#ffd93d','#2fb386'],names=['Simpan tunai','Labur','Labur'],ex=['','cth: ASB','cth: unit trust'];
-  $('bars').innerHTML=`<div class="vc"><p class="vct">Tutup jurang ${rm(r.gap)} dalam ${r.yrs} tahun</p><div class="vcg">`+rows.map((x,i)=>`<div class="vcol"><span class="am">${rm(x.m)}</span><div class="b" style="height:${Math.max(x.m/mx*200,14).toFixed(0)}px;background:${cols[i]}"></div></div>`).join('')+`</div><div class="vbase"></div><div class="vlg">`+rows.map((x,i)=>`<div><b>${i?names[i]+' '+x.rt+'%':(x.rt?'Simpan bank '+x.rt+'%':names[0])}</b><span>${i?ex[i]:x.rt+'%'}</span><em>Anda simpan sendiri ${rm(x.own)}</em></div>`).join('')+`</div></div>`;
-  $('cmpn').textContent='*Andaian, bukan jaminan. Angka ialah simpanan tambahan sebulan, di atas caruman KWSP anda.';
+  $('vchart').innerHTML=`<div class="vc"><p class="vct">Tutup jurang ${rm(r.gap)} dalam ${r.yrs} tahun</p><div class="vcg">`+rows.map((x,i)=>`<div class="vcol"><span class="am">${rm(x.m)}</span><div class="b" style="height:${Math.max(x.m/mx*200,14).toFixed(0)}px;background:${cols[i]}"></div></div>`).join('')+`</div><div class="vbase"></div><div class="vlg">`+rows.map((x,i)=>`<div><b>${i?names[i]+' '+x.rt+'%':(x.rt?'Simpan bank '+x.rt+'%':names[0])}</b><span>${i?ex[i]:x.rt+'%'}</span><em>Anda simpan sendiri ${rm(x.own)}</em></div>`).join('')+`</div><p class="foot2" style="margin:10px 0 0;text-align:center">*Andaian, bukan jaminan. Simpanan tambahan sebulan, di atas caruman KWSP anda.</p></div>`;
   const asb=rows[1],late=n>60?pm(r.gap,v.lump,v.c1,n-60):null,pct=Math.round(rows[2].grow/Math.max(rows[2].own+rows[2].grow,1)*100);
   $('tips').innerHTML=[
    ['1. Mula awal, mula sekarang',late?`Setiap tahun yang tertangguh menaikkan beban bulanan. Contohnya di ASB, mula sekarang ${rm(asb.m)} sebulan. Kalau tunggu 5 tahun lagi, jadi ${rm(late)} sebulan.`:'Semakin awal anda mula, semakin ringan simpanan bulanan, kerana wang anda ada lebih masa untuk membesar.'],
